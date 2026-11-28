@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -15,16 +16,38 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
+  const [dark, setDark] = useState(false);
   const pathname = usePathname();
   const onHome = pathname === "/";
 
-  // Highlight the link of the section currently in view (home page only).
+  // Load saved theme
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("mamun-theme");
+    const isDark = savedTheme === "dark";
+
+    setDark(isDark);
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  }, []);
+
+  // Toggle dark and light theme
+  const toggleTheme = () => {
+    const nextTheme = !dark;
+
+    setDark(nextTheme);
+    document.documentElement.dataset.theme = nextTheme ? "dark" : "light";
+
+    localStorage.setItem("mamun-theme", nextTheme ? "dark" : "light");
+  };
+
+  // Active section detection
   useEffect(() => {
     if (!onHome) {
       setActive("");
       return;
     }
+
     const ids = ["home", ...links.map((link) => link.id)];
+
     const sections = ids
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -32,46 +55,67 @@ export default function Navbar() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
+          if (entry.isIntersecting) {
+            setActive(entry.target.id);
+          }
         });
       },
       { rootMargin: "-45% 0px -50% 0px" }
     );
+
     sections.forEach((section) => observer.observe(section));
+
     return () => observer.disconnect();
   }, [onHome]);
 
-  // Close the mobile menu with the Escape key.
+  // Close mobile menu using Escape
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
+
+    const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+
+    window.addEventListener("keydown", handleEscape);
+
+    return () => window.removeEventListener("keydown", handleEscape);
   }, [open]);
 
   return (
     <header className="site-header">
       <div className="container nav-wrap">
         <nav className="nav-pill" aria-label="Main navigation">
-          <Link className="brand" href="/" onClick={() => setOpen(false)}>
+
+          {/* Brand */}
+          <Link
+            className="brand"
+            href="/"
+            onClick={() => setOpen(false)}
+          >
             <span className="brand-mark">M</span>
-            <span>Mamun</span>
+            <span>
+              Mamun<span className="brand-dot">.</span>
+            </span>
           </Link>
 
+          {/* Mobile Menu Button */}
           <button
             className="menu-toggle"
             type="button"
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={open}
             aria-controls="nav-links"
-            onClick={() => setOpen(!open)}
+            onClick={() => setOpen((previous) => !previous)}
           >
-            <span /><span />
+            <span />
+            <span />
           </button>
 
-          <div id="nav-links" className={`nav-links ${open ? "is-open" : ""}`}>
+          {/* Navigation Links */}
+          <div
+            id="nav-links"
+            className={`nav-links ${open ? "is-open" : ""}`}
+          >
             {links.map((link) => (
               <Link
                 key={link.id}
@@ -83,10 +127,30 @@ export default function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link className="nav-cta" href="/#contact" onClick={() => setOpen(false)}>
-              Let&rsquo;s talk
+
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
+              title={`Switch to ${dark ? "light" : "dark"} mode`}
+            >
+              <span aria-hidden="true">
+                {dark ? "☀" : "☾"}
+              </span>
+            </button>
+
+            {/* Contact Button */}
+            <Link
+              className="nav-cta"
+              href="/#contact"
+              onClick={() => setOpen(false)}
+            >
+              Let's talk <span aria-hidden="true">↗</span>
             </Link>
           </div>
+
         </nav>
       </div>
     </header>
