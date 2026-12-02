@@ -176,7 +176,7 @@ button { font: inherit; color: inherit; }
 .section-dark .section-note { color: var(--on-dark-muted); }
 
 .section-head {
-  display: flex; align-items: end; justify-content: space-between; gap: 32px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 32px;
   margin-bottom: clamp(32px, 5vw, 56px);
 }
 .section-head .section-note { margin: 0 0 6px; }
@@ -184,7 +184,29 @@ button { font: inherit; color: inherit; }
 /* ==========================================================================
    Hero
    ========================================================================== */
-.hero { padding: clamp(112px, 14vw, 150px) 0 clamp(48px, 7vw, 88px); overflow: hidden; }
+.hero {
+  position: relative;
+  padding: clamp(112px, 14vw, 150px) 0 clamp(48px, 7vw, 88px);
+  overflow: hidden;
+}
+
+/* Soft ambient glow behind the hero */
+.hero::before,
+.hero::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  aspect-ratio: 1; border-radius: 50%;
+}
+.hero::before {
+  top: -8%; right: -10%; width: min(46vw, 560px);
+  background: radial-gradient(circle at center, rgba(59, 59, 240, 0.14), transparent 66%);
+  animation: orb-float 16s ease-in-out infinite;
+}
+.hero::after {
+  bottom: 2%; left: -12%; width: min(34vw, 420px);
+  background: radial-gradient(circle at center, rgba(255, 212, 59, 0.16), transparent 66%);
+  animation: orb-float 18s ease-in-out infinite reverse;
+}
+.hero > .container { position: relative; z-index: 1; }
 
 .hero-grid {
   display: grid;
@@ -204,17 +226,51 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 0 0 4px rgba(34, 160, 107, 0.18);
 }
 
-.hero-hello { margin-bottom: 4px; font-size: 20px; color: var(--muted); }
-
-.hero-name {
-  font-size: clamp(84px, 14vw, 184px);
-  font-weight: 800; letter-spacing: -0.05em; line-height: 0.88;
-  margin-bottom: 20px;
+.hero-hello {
+  display: inline-flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+  font-size: 14px; font-weight: 700; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--muted);
+}
+.hero-hello::before {
+  content: ""; width: 36px; height: 2px; border-radius: 2px;
+  background: var(--cobalt);
 }
 
+.hero-name {
+  font-size: clamp(64px, 10.5vw, 124px);
+  font-weight: 800; letter-spacing: -0.04em; line-height: 0.92;
+  margin-bottom: 18px;
+}
+.hero-name-text {
+  display: inline-block;
+  background: linear-gradient(
+    100deg,
+    var(--indigo) 0%,
+    var(--cobalt) 50%,
+    var(--indigo) 100%
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: name-shimmer 9s ease-in-out infinite;
+}
+.hero-name-dot { color: var(--cobalt); }
+
 .hero-role {
+  position: relative; display: inline-block;
+  padding-bottom: 10px;
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(24px, 3vw, 34px); font-weight: 600; letter-spacing: -0.02em;
+  font-size: clamp(22px, 2.8vw, 30px); font-weight: 600; letter-spacing: -0.02em;
+  color: var(--indigo-soft);
+}
+.hero-role::after {
+  content: ""; position: absolute; left: 0; bottom: 0;
+  width: 100%; height: 4px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--cobalt), var(--sun));
+  transform: scaleX(0); transform-origin: left;
+  animation: line-grow 0.9s var(--ease) 0.7s forwards;
 }
 
 .hero-desc { max-width: 54ch; margin: 20px 0 32px; color: var(--muted); }
@@ -245,17 +301,6 @@ button { font: inherit; color: inherit; }
 }
 .portrait img { object-fit: cover; object-position: 50% 20%; }
 
-.portrait-note {
-  position: absolute; left: -28px; bottom: 36px; z-index: 2;
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 14px 20px; border-radius: var(--r-md);
-  background: var(--white); box-shadow: var(--shadow);
-  border-left: 5px solid var(--sun);
-  line-height: 1.3;
-}
-.portrait-note span { font-size: 13px; color: var(--muted); }
-.portrait-note strong { font-size: 16px; font-weight: 700; }
-
 .hero-facts {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
   margin-top: clamp(48px, 7vw, 88px); padding-top: 28px;
@@ -275,6 +320,18 @@ button { font: inherit; color: inherit; }
 @keyframes arch-in {
   from { opacity: 0; transform: translateY(32px) scale(0.97); }
   to { opacity: 1; transform: none; }
+}
+@keyframes name-shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes line-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes orb-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -24px, 0) scale(1.06); }
 }
 .hero-copy > * { animation: rise 0.8s var(--ease) both; }
 .hero-copy > :nth-child(1) { animation-delay: 0.05s; }
@@ -600,7 +657,6 @@ button { font: inherit; color: inherit; }
   .hero-facts { grid-template-columns: 1fr; gap: 16px; }
   .fact { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
   .fact dd { margin-top: 0; text-align: right; }
-  .portrait-note { left: -8px; bottom: 24px; }
 
   .work-row { grid-template-columns: 1fr; gap: 16px; padding: 28px 0; }
   .work-side { flex-direction: row; align-items: center; justify-content: space-between; }
@@ -807,19 +863,8 @@ html {
   z-index: 2;
 }
 
-.hero-name {
-  background: linear-gradient(
-    110deg,
-    var(--indigo),
-    var(--cobalt)
-  );
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.hero-role {
-  color: var(--indigo-soft);
+.hero-name-dot {
+  color: var(--cobalt);
 }
 
 .portrait {
@@ -1000,15 +1045,21 @@ html {
    DARK MODE IMPROVEMENTS
 ========================================= */
 
-html[data-theme="dark"] .hero-name {
+html[data-theme="dark"] .hero-name-text {
   background: linear-gradient(
-    110deg,
-    #ffffff,
-    #a9b1ff
+    100deg,
+    #ffffff 0%,
+    #a9b1ff 50%,
+    #ffffff 100%
   );
+  background-size: 200% 100%;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="dark"] .hero-name-dot {
+  color: var(--sun);
 }
 
 html[data-theme="dark"] .hero-role,
@@ -1030,15 +1081,6 @@ html[data-theme="dark"] .status {
   background: var(--white);
   color: var(--muted);
   border-color: var(--line);
-}
-
-html[data-theme="dark"] .portrait-note {
-  background: #171b35;
-  color: var(--ink);
-}
-
-html[data-theme="dark"] .portrait-note strong {
-  color: var(--ink);
 }
 
 html[data-theme="dark"] .pill-list li {

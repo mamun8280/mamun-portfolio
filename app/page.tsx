@@ -78,11 +78,12 @@ export default function HomePage() {
 
             <p className="hero-hello">Hello, I&rsquo;m</p>
 
-            <h1 className="hero-name">Mamun</h1>
+            <h1 className="hero-name">
+              <span className="hero-name-text">Mamun</span>
+              <span className="hero-name-dot" aria-hidden="true">.</span>
+            </h1>
 
-            <p className="hero-role">
-              Junior Full Stack Developer
-            </p>
+            <p className="hero-role">Junior Full Stack Developer</p>
 
             <p className="hero-desc">
               I build responsive, user-friendly web applications and enjoy
@@ -143,11 +144,6 @@ export default function HomePage() {
                   priority
                   sizes="(max-width: 900px) 80vw, 420px"
                 />
-              </div>
-
-              <div className="portrait-note">
-                <span>Currently studying</span>
-                <strong>CSE at Sonargaon University</strong>
               </div>
             </div>
           </div>
